@@ -204,7 +204,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 1.15rem 1.25rem;
   box-shadow: var(--shadow);
   margin-bottom: 1.1rem;
+  scroll-margin-top: 6rem;
 }
+.card h2, .card h3, .card-head { scroll-margin-top: 6rem; }
 
 .card-head {
   display: flex;
@@ -437,7 +439,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .avatar-stage {
   position: relative;
   aspect-ratio: 5 / 4;
-  max-height: 30rem;
+  max-height: 22rem;
   background: #05090e;
   border: 2px solid var(--border);
   border-radius: 16px;
