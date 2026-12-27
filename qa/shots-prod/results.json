@@ -1,0 +1,76 @@
+{
+ "steps": [
+  {
+   "name": "health pill shows IRIS 5 connected",
+   "ok": true,
+   "detail": "IRIS 5 connected"
+  },
+  {
+   "name": "sample clip translated by IRIS 5",
+   "ok": true,
+   "detail": "Hello, how are you today? I'm here to help you. | Sample clip \u00b7 IRIS 5\niris.5.glance\n1 segment\n2.4 s of video\nSign-Speak score 0.91 \u00b7 good\nsample: Greeting"
+  },
+  {
+   "name": "history shows deaf turn",
+   "ok": true,
+   "detail": "turns=1"
+  },
+  {
+   "name": "feedback good sent",
+   "ok": true,
+   "detail": "Thanks \u2014 \u201cgood\u201d was sent to Sign-Speak feedback."
+  },
+  {
+   "name": "typed reply generated ASL avatar video",
+   "ok": true,
+   "detail": "https://sign-speak-shared-tenancy-requests.s3.us-east-1.amazonaws.com/v1/outputs/file_d7d8"
+  },
+  {
+   "name": "history shows staff turn",
+   "ok": true,
+   "detail": "turns=2"
+  },
+  {
+   "name": "phrase board renders 16 cards",
+   "ok": true,
+   "detail": "cards=16"
+  },
+  {
+   "name": "phrase dialog opens with local pre-signed video",
+   "ok": true,
+   "detail": "I need help right now. | https://signbridge-iris5.vercel.app/assets/phrases/emg_help.mp4"
+  },
+  {
+   "name": "judges API log shows proxy calls with request ids",
+   "ok": true,
+   "detail": "rows=18"
+  },
+  {
+   "name": "arrow key switches tabs",
+   "ok": true,
+   "detail": "counter selected=true"
+  },
+  {
+   "name": "text size control works",
+   "ok": true,
+   "detail": "scale=3"
+  },
+  {
+   "name": "history text present",
+   "ok": true,
+   "detail": "Hello, how are you today? I'm here to help you."
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "console_errors": [],
+ "page_errors": []
+}
