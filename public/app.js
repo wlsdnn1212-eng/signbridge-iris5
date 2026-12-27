@@ -340,6 +340,9 @@
     const segId = segments && segments[0] && segments[0].id;
     state.latestDeaf = text ? { userId, segmentId: segId || null, text } : null;
     els.feedbackRow.hidden = !segId;
+    els.fbGood.disabled = false;
+    els.fbGood.textContent = '👍 Yes';
+    els.fbBad.disabled = false;
     els.fixRow.hidden = true;
   }
 
@@ -1108,11 +1111,13 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      els.feedbackRow.hidden = true;
       els.fixRow.hidden = true;
       if (rating === 'good') {
+        els.fbGood.disabled = true;
+        els.fbGood.textContent = '👍 Thanks ✓';
         setSignProgress('Thanks — “good” was sent to Sign-Speak feedback.', 'ok');
       } else if (correction) {
+        els.feedbackRow.hidden = true;
         setSignProgress('Correction saved to Sign-Speak feedback and updated here.', 'ok');
         // update caption + history locally
         setCaptionText(correction, '');
