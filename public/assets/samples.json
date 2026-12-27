@@ -1,0 +1,126 @@
+{
+ "samples": [
+  {
+   "id": "greeting",
+   "label": "Greeting",
+   "file": "assets/samples/greeting.mp4",
+   "groundTruth": "Hello! How are you today? I am here to help you."
+  },
+  {
+   "id": "checkin",
+   "label": "Clinic check-in",
+   "file": "assets/samples/checkin.mp4",
+   "groundTruth": "Hello, I have an appointment at three o'clock. My name is Alex Kim."
+  },
+  {
+   "id": "bank",
+   "label": "Bank account",
+   "file": "assets/samples/bank.mp4",
+   "groundTruth": "Hi, I would like to open a new bank account, please."
+  },
+  {
+   "id": "intro",
+   "label": "Introduce myself",
+   "file": "assets/samples/intro.mp4",
+   "groundTruth": "I am Deaf. I use American Sign Language. Please write your answer down for me."
+  }
+ ],
+ "phrases": [
+  {
+   "id": "emg_help",
+   "category": "Emergency",
+   "text": "I need help right now.",
+   "file": "assets/phrases/emg_help.mp4"
+  },
+  {
+   "id": "emg_doctor",
+   "category": "Emergency",
+   "text": "Please call a doctor.",
+   "file": "assets/phrases/emg_doctor.mp4"
+  },
+  {
+   "id": "emg_er",
+   "category": "Emergency",
+   "text": "Where is the emergency room?",
+   "file": "assets/phrases/emg_er.mp4"
+  },
+  {
+   "id": "hos_appt",
+   "category": "Hospital",
+   "text": "I have an appointment at three o'clock.",
+   "file": "assets/phrases/hos_appt.mp4"
+  },
+  {
+   "id": "hos_checkup",
+   "category": "Hospital",
+   "text": "I am here for a check-up.",
+   "file": "assets/phrases/hos_checkup.mp4"
+  },
+  {
+   "id": "hos_deaf",
+   "category": "Hospital",
+   "text": "I am Deaf. I use sign language.",
+   "file": "assets/phrases/hos_deaf.mp4"
+  },
+  {
+   "id": "hos_write",
+   "category": "Hospital",
+   "text": "Please write it down for me.",
+   "file": "assets/phrases/hos_write.mp4"
+  },
+  {
+   "id": "bank_open",
+   "category": "Bank",
+   "text": "I would like to open a bank account.",
+   "file": "assets/phrases/bank_open.mp4"
+  },
+  {
+   "id": "bank_withdraw",
+   "category": "Bank",
+   "text": "I want to withdraw money.",
+   "file": "assets/phrases/bank_withdraw.mp4"
+  },
+  {
+   "id": "bank_fees",
+   "category": "Bank",
+   "text": "Can you explain the fees?",
+   "file": "assets/phrases/bank_fees.mp4"
+  },
+  {
+   "id": "gov_id",
+   "category": "Government office",
+   "text": "I am here to renew my ID card.",
+   "file": "assets/phrases/gov_id.mp4"
+  },
+  {
+   "id": "gov_form",
+   "category": "Government office",
+   "text": "Can you help me fill out this form?",
+   "file": "assets/phrases/gov_form.mp4"
+  },
+  {
+   "id": "gov_window",
+   "category": "Government office",
+   "text": "Which window should I go to?",
+   "file": "assets/phrases/gov_window.mp4"
+  },
+  {
+   "id": "day_intro",
+   "category": "Daily",
+   "text": "Hello, I am Deaf. I use American Sign Language.",
+   "file": "assets/phrases/day_intro.mp4"
+  },
+  {
+   "id": "day_slower",
+   "category": "Daily",
+   "text": "Please say that again more slowly.",
+   "file": "assets/phrases/day_slower.mp4"
+  },
+  {
+   "id": "day_thanks",
+   "category": "Daily",
+   "text": "Thank you for your help.",
+   "file": "assets/phrases/day_thanks.mp4"
+  }
+ ]
+}

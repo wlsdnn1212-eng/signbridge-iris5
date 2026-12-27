@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en" data-contrast="high" data-motion="auto" data-scale="2">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SignBridge — two-way ASL bridge at the counter</title>
+  <meta name="description" content="SignBridge turns American Sign Language into large English captions with Sign-Speak IRIS 5, and turns English replies into a signing avatar — a two-way bridge for Deaf and hearing people at hospitals, banks and service counters." />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/logo.svg" alt="" width="44" height="44" class="brand-mark" />
+      <div class="brand-text">
+        <h1>SignBridge</h1>
+        <p>ASL ⇄ English at the counter · powered by <strong>Sign-Speak IRIS 5</strong></p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="apiPill" class="pill pill-check" type="button" title="API connection status — opens For judges">
+        <span class="pill-dot" aria-hidden="true"></span><span id="apiPillText">Checking API…</span>
+      </button>
+
+      <div class="seg-group" role="group" aria-label="Text size">
+        <button id="scaleDown" class="seg-btn" type="button" aria-label="Decrease text size">A−</button>
+        <span id="scaleLabel" class="seg-label" aria-live="polite">112%</span>
+        <button id="scaleUp" class="seg-btn" type="button" aria-label="Increase text size">A+</button>
+      </div>
+
+      <button id="contrastToggle" class="toggle-btn" type="button" aria-pressed="true" title="Toggle high contrast">High contrast</button>
+      <button id="motionToggle" class="toggle-btn" type="button" aria-pressed="false" title="Turn animations off">Reduce motion</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="SignBridge sections">
+    <button class="tab" role="tab" id="tab-counter" aria-controls="panel-counter" aria-selected="true" data-tab="counter">Counter</button>
+    <button class="tab" role="tab" id="tab-phrases" aria-controls="panel-phrases" aria-selected="false" tabindex="-1" data-tab="phrases">Phrase board</button>
+    <button class="tab" role="tab" id="tab-judges" aria-controls="panel-judges" aria-selected="false" tabindex="-1" data-tab="judges">For judges</button>
+  </nav>
+
+  <main id="main" class="wrap">
+
+    <!-- ============================== COUNTER ============================== -->
+    <section id="panel-counter" role="tabpanel" aria-labelledby="tab-counter" class="panel">
+      <div class="context-bar">
+        <label for="contextSelect" class="context-label"><strong>Where are you?</strong> The setting helps IRIS 5 guess names, times and topics.</label>
+        <select id="contextSelect" class="context-select">
+          <option value="hospital">Hospital / clinic</option>
+          <option value="bank">Bank</option>
+          <option value="government">Government office</option>
+          <option value="pharmacy">Pharmacy</option>
+          <option value="general">General</option>
+        </select>
+      </div>
+
+      <div class="counter-grid">
+        <!-- Deaf signer → English -->
+        <section class="card sign-card" aria-labelledby="signHeading">
+          <header class="card-head">
+            <h2 id="signHeading"><span class="dot teal" aria-hidden="true"></span>Deaf signer → English</h2>
+            <span class="badge teal-badge">IRIS 5 · iris.5.glance</span>
+          </header>
+
+          <div class="cam-stage" id="camStage" data-state="off">
+            <video id="camPreview" class="cam-video" muted playsinline autoplay aria-label="Camera preview for live signing"></video>
+            <div class="cam-placeholder" id="camPlaceholder">
+              <svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true" focusable="false"><path d="M8 14h8l3-4h10l3 4h8a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V17a3 3 0 0 1 3-3zm16 5a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4a5 5 0 1 1 0 10 5 5 0 0 1 0-10z" fill="currentColor"/></svg>
+              <p>Start live signing, record a clip, or try a sample below.<br /><span class="fine">Your camera stays in your browser — SignBridge does not record or store it.</span></p>
+            </div>
+            <div class="cam-status" id="camStatus" role="status" aria-live="polite">Camera off</div>
+            <div class="rec-dot" id="recDot" hidden aria-hidden="true"></div>
+          </div>
+
+          <div class="caption-box" id="captionBox" aria-live="polite" aria-atomic="true">
+            <div id="captionText" class="caption caption-idle">Your words will appear here in large text.</div>
+            <div id="captionMeta" class="caption-meta"></div>
+          </div>
+
+          <div class="caption-tools">
+            <button id="speakBtn" class="btn ghost" type="button" disabled>🔊 Speak aloud</button>
+            <button id="copyBtn" class="btn ghost" type="button" disabled>Copy</button>
+            <div id="feedbackRow" class="feedback-row" hidden>
+              <span>Is this caption right?</span>
+              <button id="fbGood" class="btn ghost small" type="button">👍 Yes</button>
+              <button id="fbBad" class="btn ghost small" type="button">✏️ Fix it</button>
+            </div>
+          </div>
+          <div id="fixRow" class="fix-row" hidden>
+            <label for="fixInput" class="sr-only">What should the caption say?</label>
+            <input id="fixInput" type="text" placeholder="Type what the signer meant" maxlength="300" />
+            <button id="fixSend" class="btn secondary small" type="button">Send correction</button>
+            <button id="fixCancel" class="btn ghost small" type="button">Cancel</button>
+          </div>
+
+          <div class="controls" id="signControls">
+            <button id="liveBtn" class="btn primary teal big" type="button">▶ Start live signing</button>
+            <button id="doneBtn" class="btn primary teal big" type="button" hidden>■ Done signing</button>
+            <button id="endBtn" class="btn ghost" type="button" hidden>End live session</button>
+            <button id="recBtn" class="btn secondary" type="button">● Record &amp; translate</button>
+            <button id="stopRecBtn" class="btn secondary" type="button" hidden>■ Stop &amp; translate</button>
+            <label class="btn ghost file-btn" for="fileInput">⬆ Upload a video</label>
+            <input id="fileInput" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" hidden />
+          </div>
+
+          <div class="progress" id="signProgress" role="status" aria-live="polite"></div>
+          <div class="meter" id="signMeter" hidden><div class="meter-fill" id="signMeterFill"></div></div>
+
+          <div class="sample-row">
+            <span class="label">No camera? Try a sample signing clip:</span>
+            <div id="sampleChips" class="chips"></div>
+            <p class="fine">Samples are avatar-signed clips made by Sign-Speak from our own text — no third-party footage. Each press runs a real IRIS 5 translation.</p>
+          </div>
+        </section>
+
+        <!-- Hearing staff → ASL -->
+        <section class="card reply-card" aria-labelledby="replyHeading">
+          <header class="card-head">
+            <h2 id="replyHeading"><span class="dot amber" aria-hidden="true"></span>Hearing staff → ASL</h2>
+            <span class="badge amber-badge">slg.3.md · v2-subject-1</span>
+          </header>
+
+          <div class="avatar-stage" id="avatarStage">
+            <video id="avatarVideo" class="avatar-video" playsinline controls preload="none" aria-label="Signing avatar video"></video>
+            <div class="avatar-placeholder" id="avatarPlaceholder">
+              <svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true" focusable="false"><path d="M24 6a6 6 0 0 1 6 6v10a6 6 0 0 1-12 0V12a6 6 0 0 1 6-6zm-12 16a1.5 1.5 0 0 1 3 0 9 9 0 0 0 18 0 1.5 1.5 0 0 1 3 0 12 12 0 0 1-10.5 11.9V40h5.5a1.5 1.5 0 0 1 0 3h-14a1.5 1.5 0 0 1 0-3H22.5v-6.1A12 12 0 0 1 12 22z" fill="currentColor"/></svg>
+              <p>Type a reply or tap a phrase — the signer avatar will sign it in ASL.</p>
+            </div>
+          </div>
+          <div class="avatar-caption" id="avatarCaption" aria-live="polite"></div>
+
+          <label for="replyInput" class="field-label">Type what you want to say (English)</label>
+          <textarea id="replyInput" class="reply-input" rows="2" maxlength="600" placeholder="e.g. Please have a seat. The doctor will see you soon."></textarea>
+          <div class="reply-tools">
+            <span id="replyCount" class="counter" aria-hidden="true">0 / 600</span>
+            <button id="speakReplyBtn" class="btn ghost" type="button">🔊 Speak</button>
+            <button id="signBtn" class="btn primary amber big" type="button">Show in ASL →</button>
+          </div>
+          <div class="progress" id="replyProgress" role="status" aria-live="polite"></div>
+
+          <div class="chips-row">
+            <span class="label">Quick replies for this setting:</span>
+            <div id="quickReplies" class="chips"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Conversation history -->
+      <section class="card history-card" aria-labelledby="histHeading">
+        <header class="card-head">
+          <h2 id="histHeading">Conversation history</h2>
+          <div class="hist-actions">
+            <button id="exportBtn" class="btn ghost small" type="button">⬇ Export .txt</button>
+            <button id="copyAllBtn" class="btn ghost small" type="button">Copy all</button>
+            <button id="clearBtn" class="btn ghost small danger-btn" type="button">Clear</button>
+          </div>
+        </header>
+        <p class="fine">Both people can read every turn here. The history is kept only in this browser — SignBridge does not store your conversation on its servers.</p>
+        <ol id="historyList" class="history-list" aria-label="Conversation turns"></ol>
+        <p id="historyEmpty" class="empty">No turns yet. Every caption and reply will appear here.</p>
+      </section>
+    </section>
+
+    <!-- ============================== PHRASE BOARD ============================== -->
+    <section id="panel-phrases" role="tabpanel" aria-labelledby="tab-phrases" class="panel" hidden>
+      <section class="card">
+        <header class="card-head">
+          <h2>Phrase board</h2>
+          <span class="badge amber-badge">pre-signed with slg.3.md</span>
+        </header>
+        <p class="lede">Tap a phrase to show it full screen with a signer avatar video and big text. Every phrase was pre-signed ahead of time with Sign-Speak's <code>slg.3.md</code>, so it plays instantly — even before anyone speaks.</p>
+
+        <div class="cat-filters" id="catFilters" role="group" aria-label="Filter phrases by category"></div>
+        <div class="phrase-grid" id="phraseGrid"></div>
+
+        <div class="custom-phrase">
+          <label for="customPhraseInput" class="field-label">Need a phrase that is not here? Generate one live with slg.3.md</label>
+          <div class="custom-phrase-row">
+            <input id="customPhraseInput" type="text" maxlength="300" placeholder="e.g. Your test results will be ready tomorrow morning." />
+            <button id="customPhraseBtn" class="btn primary amber" type="button">Generate ASL ▶</button>
+          </div>
+          <div class="progress" id="customPhraseProgress" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============================== FOR JUDGES ============================== -->
+    <section id="panel-judges" role="tabpanel" aria-labelledby="tab-judges" class="panel" hidden>
+      <section class="card judges-hero">
+        <h2>SignBridge — a two-way ASL bridge for the counter</h2>
+        <p class="lede"><strong>SignBridge</strong> lets a Deaf ASL user and a hearing staff member talk face to face on one screen. The Deaf person signs: <strong>Sign-Speak IRIS 5</strong> turns the signing into large English captions and speech. The staff member types or picks a reply: <strong>Sign-Speak sign generation (slg.3.md)</strong> turns it into a signing avatar video. Everything stays in one conversation history both people can read.</p>
+        <div class="hero-stats">
+          <div class="stat"><strong>30 s</strong><span>to try it below — no account, no install</span></div>
+          <div class="stat"><strong>4</strong><span>Sign-Speak endpoints in live use</span></div>
+          <div class="stat"><strong>IRIS 5</strong><span>real-time + recorded recognition</span></div>
+        </div>
+        <button id="goCounterBtn" class="btn primary teal big" type="button">← Back to the counter</button>
+      </section>
+
+      <div class="judges-grid">
+        <section class="card">
+          <h2>Why it matters</h2>
+          <p>At a hospital desk, a bank counter or a government office, a Deaf ASL user and a hearing clerk usually have no interpreter. Writing on paper loses ASL grammar, names, numbers and nuance — and neither person can be sure the other understood.</p>
+          <ul class="ticks">
+            <li><strong>About 15% of American adults</strong> report some trouble hearing (NIDCD), and about 2–3 of every 1,000 children are born with detectable hearing loss.</li>
+            <li>ASL is a full language with its own grammar. Written English is a <em>second</em> language for many Deaf people — a paper note is not the same as access.</li>
+            <li>SignBridge is built for the <strong>short, high-stakes exchange at the counter</strong>: check-in, an appointment, an ID, a prescription, a form, a signature. It complements professional interpreters for the routine moments where waiting for one is not realistic.</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>Try it in 30 seconds</h2>
+          <ol class="steps">
+            <li><strong>Counter tab → “No camera? Try a sample signing clip”</strong> → press <em>Greeting</em>. A real IRIS 5 translation runs and the caption appears in large text.</li>
+            <li>Press <strong>▶ Start live signing</strong> (allow the camera) and sign — captions appear as you sign (continuous mode, <code>iris.5.glimpse</code> interim → <code>iris.5.glance</code> final). Or press <strong>● Record &amp; translate</strong> for a recorded clip.</li>
+            <li>On the right, type a reply (or tap a quick reply) and press <strong>Show in ASL →</strong>. The signer avatar signs it back with <code>slg.3.md</code>.</li>
+            <li>Open the <strong>API activity</strong> table below — every request this page made, with status, latency and Sign-Speak request id.</li>
+          </ol>
+          <p class="fine">Microphone or camera unavailable? The sample clips and the reply side work without either.</p>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>How Sign-Speak's technology is integrated</h2>
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>Feature in SignBridge</th><th>Sign-Speak endpoint / transport</th><th>Model</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Live signing → captions</strong></td><td><code>POST /v1/realtime/client_secrets</code> (server) → <code>POST /v1/realtime/calls</code> (WebRTC, browser) → data channel <code>slr.start</code> / <code>slr.stop</code> → <code>slr.transcript.delta</code> / <code>slr.transcript.done</code></td><td><code>iris.5.glance</code> final, <code>iris.5.glimpse</code> interim, continuous preview (<code>Sign-Speak-Beta: slr-continuous</code>)</td></tr>
+              <tr><td><strong>Recorded clip / uploaded video / sample → captions</strong></td><td><code>POST /v1/files</code> → <code>POST /v1/sign/translations</code> → <code>GET /v1/sign/translations/{id}</code></td><td><code>iris.5.glance</code> (with <code>hint</code> from the counter setting)</td></tr>
+              <tr><td><strong>Typed reply → ASL avatar</strong></td><td><code>POST /v1/sign/generations</code> → <code>GET /v1/sign/generations/{id}</code></td><td><code>slg.3.md</code>, avatar <code>v2-subject-1</code></td></tr>
+              <tr><td><strong>Phrase board &amp; sample clips</strong></td><td>Generated ahead of time with <code>POST /v1/sign/generations</code>, stored as static MP4 in this repo</td><td><code>slg.3.md</code></td></tr>
+              <tr><td><strong>“Was this right?” feedback</strong></td><td><code>POST /v1/feedback</code> (good / bad + correction) on a recognized segment</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine">The secret API key (<code>s8k_sk_…</code>) exists only as a server-side environment variable in the Vercel functions under <code>/api</code>. The browser only receives short-lived per-session client secrets (<code>s8k_cs_…</code>) minted by <code>/api/realtime</code>. No key is in this page, the repository or the build output.</p>
+      </section>
+
+      <div class="judges-grid">
+        <section class="card">
+          <h2>What is new</h2>
+          <p>Everything here was built during the submission period (Dec 27–31, 2026) for the IRIS 5 Hackathon. Nothing is built on an earlier project.</p>
+          <ul class="ticks">
+            <li><strong>Two-way, on one screen:</strong> recognition (IRIS 5) and generation (slg.3.md) in the same counter conversation — the hearing reply comes back as ASL, not just text.</li>
+            <li><strong>Counter settings as context hints:</strong> hospital / bank / government / pharmacy hints are sent with each translation to nudge names, numbers and topics.</li>
+            <li><strong>Live interim text + continuous locking:</strong> tentative words appear while signing; locked phrases stop changing; the final text arrives after “Done signing”.</li>
+            <li><strong>Pre-signed phrase board:</strong> 16 everyday phrases across five settings, generated in advance so they play instantly and cost nothing at the counter.</li>
+            <li><strong>Confidence-aware captions with one-tap correction:</strong> low-confidence results are flagged, and “Fix it” sends the correction to <code>/v1/feedback</code>.</li>
+            <li><strong>Accessibility-first:</strong> 4 text sizes, high-contrast theme, reduce-motion switch, ARIA live regions, full keyboard operation, 48 px targets, captions always under the avatar.</li>
+            <li><strong>Privacy-first:</strong> no media stored by SignBridge, history only in the browser, secret key server-side only.</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>Accessibility &amp; privacy</h2>
+          <ul class="ticks">
+            <li>Large, re-scalable text (100–140%) and a high-contrast palette (WCAG AAA-level contrast on captions).</li>
+            <li>Screen-reader live regions announce captions, replies and errors; every control has a visible focus ring and a real label.</li>
+            <li>Reduce-motion switch respects <code>prefers-reduced-motion</code> too.</li>
+            <li>Avatar videos always carry the English text underneath, so nothing depends on seeing the avatar.</li>
+            <li>The conversation never leaves the device: <code>localStorage</code> only, with Clear and Export <code>.txt</code>.</li>
+            <li>Only the Sign-Speak API receives the clip/audio needed to translate it; Sign-Speak's retention terms apply to those API files.</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="card">
+        <header class="card-head">
+          <h2>API activity (live)</h2>
+          <button id="clearLogBtn" class="btn ghost small" type="button">Clear log</button>
+        </header>
+        <p class="fine">Requests this browser made through SignBridge's <code>/api</code> proxy and directly to the real-time endpoint. Request ids come from Sign-Speak's responses.</p>
+        <div class="table-wrap">
+          <table class="api-table log-table">
+            <thead><tr><th>Time</th><th>Request</th><th>Status</th><th>ms</th><th>Sign-Speak request id</th></tr></thead>
+            <tbody id="apiLogBody"><tr><td colspan="5" class="empty">No API calls yet — try a sample or a reply.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Links</h2>
+        <ul class="link-list">
+          <li><strong>Source code (public, MIT):</strong> <a href="https://github.com/wlsdnn1212-eng/signbridge-iris5" target="_blank" rel="noopener">github.com/wlsdnn1212-eng/signbridge-iris5</a></li>
+          <li><strong>Demo video (YouTube, 3 min or less):</strong> <a id="videoLink" href="#" target="_blank" rel="noopener">Demo video</a></li>
+          <li><strong>Sign-Speak API docs:</strong> <a href="https://docs.sign-speak.com/" target="_blank" rel="noopener">docs.sign-speak.com</a></li>
+          <li><strong>Built by:</strong> OK · <strong>Contact:</strong> wlsdnn1212@gmail.com</li>
+        </ul>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>SignBridge · a prototype for the Sign-Speak IRIS 5 Hackathon · built by <strong>OK</strong> · <span id="footerYear"></span></p>
+    <p class="fine">ASL recognition is never perfect. If a caption looks wrong, press “Fix it” or ask the person to repeat.</p>
+  </footer>
+
+  <!-- Phrase dialog -->
+  <dialog id="phraseDialog" class="phrase-dialog" aria-labelledby="dialogText">
+    <form method="dialog" class="dialog-inner">
+      <div class="dialog-head">
+        <span id="dialogCategory" class="badge amber-badge"></span>
+        <button id="dialogClose" class="btn ghost small" type="submit" value="close" aria-label="Close phrase">✕ Close</button>
+      </div>
+      <video id="dialogVideo" class="dialog-video" playsinline controls muted aria-label="Signer avatar video"></video>
+      <p id="dialogText" class="dialog-text"></p>
+      <div class="dialog-tools">
+        <button id="dialogSpeak" class="btn secondary" type="button">🔊 Speak aloud</button>
+      </div>
+      <p class="fine">Signed with Sign-Speak <code>slg.3.md</code> · avatar <code>v2-subject-1</code></p>
+    </form>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "signbridge-iris5",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SignBridge — a two-way ASL communication bridge for service counters, powered by the Sign-Speak IRIS 5 API.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}
