@@ -6,7 +6,7 @@ The staff member types or picks a reply → **Sign-Speak sign generation (`slg.3
 Every turn lands in a shared conversation history both people can read, export and clear.
 
 - **Live link:** https://signbridge-iris5.vercel.app
-- **Demo video (≤ 3 min):** see the submission / `docs/DEMO_VIDEO.md`
+- **Demo video (2:26, YouTube):** https://youtu.be/5clKfwtwmRs (OK AI Lab channel)
 - **Built by:** OK (solo) · **Contact:** wlsdnn1212@gmail.com
 - **Hackathon:** The IRIS 5 Hackathon — Sign-Speak · submitted December 2026
 
